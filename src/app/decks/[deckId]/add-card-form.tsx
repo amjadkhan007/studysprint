@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ui } from "../../ui";
 import { addCardAction, type AddCardState } from "./actions";
 
 const initialState: AddCardState = { front: "", back: "" };
@@ -12,8 +13,8 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-3 rounded border border-zinc-200 p-4">
-      <h2 className="font-semibold">Add a card</h2>
+    <form action={formAction} noValidate className="flex flex-col gap-4 rounded-lg border border-rule bg-card p-5">
+      <h2 className="text-xl font-bold">Add a card</h2>
       <Field
         id="card-front"
         name="front"
@@ -29,14 +30,14 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         error={state.errors?.back}
       />
       {state.formError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className={ui.error}>
           {state.formError}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
+        className={`self-start ${ui.primaryButton}`}
       >
         {pending ? "Saving…" : "Save card"}
       </button>
@@ -48,7 +49,7 @@ function Field(props: { id: string; name: string; label: string; defaultValue: s
   const errorId = `${props.id}-error`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={props.id} className="text-sm font-medium">
+      <label htmlFor={props.id} className={ui.label}>
         {props.label}
       </label>
       <textarea
@@ -58,10 +59,10 @@ function Field(props: { id: string; name: string; label: string; defaultValue: s
         defaultValue={props.defaultValue}
         aria-invalid={props.error ? true : undefined}
         aria-describedby={props.error ? errorId : undefined}
-        className="rounded border border-zinc-300 px-3 py-2"
+        className={`${ui.input} resize-y`}
       />
       {props.error && (
-        <p id={errorId} role="alert" className="text-sm text-red-700">
+        <p id={errorId} role="alert" className={ui.error}>
           {props.error}
         </p>
       )}

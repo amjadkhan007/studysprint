@@ -1,18 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* StudySprint tokens: index card + ballpoint ink.
+   One accent (blue); red is reserved for error messages. */
+@theme {
+  --color-paper: #faf8f3;
+  --color-card: #ffffff;
+  --color-ink: #1f2233;
+  --color-pencil: #6b6f80;
+  --color-accent: #2b44c9;
+  --color-accent-strong: #2236a3;
+  --color-rule: #d9dce8;
+  --color-margin: #b8322c;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Visible keyboard focus everywhere, in the accent colour. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Index-card ruled lines, used on the study card faces. */
+.ruled {
+  background-color: var(--color-card);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.25rem,
+    var(--color-rule) 2.25rem,
+    var(--color-rule) calc(2.25rem + 1px)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

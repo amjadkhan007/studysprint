@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeckWithCards } from "@/lib/cards";
 import { buildSession } from "@/lib/leitner";
+import { ui } from "../../../ui";
 import { StudySession, type SessionCard } from "./study-session";
 
 export default function StudyPage({ params }: PageProps<"/decks/[deckId]/study">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-10">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-16 pt-6">
       {/* Route params are request-time data under Cache Components, so read them inside Suspense. */}
-      <Suspense fallback={<p className="text-zinc-500">Loading session…</p>}>
+      <Suspense fallback={<p className={ui.muted}>Loading session…</p>}>
         {params.then(({ deckId }) => (
           <Session deckId={deckId} />
         ))}
@@ -28,13 +29,13 @@ async function Session({ deckId }: { deckId: string }) {
   return (
     <>
       <header className="flex flex-col gap-1">
-        <Link href={`/decks/${deck.id}`} className="text-sm text-zinc-600 hover:underline">
-          ← {deck.name}
+        <Link href={`/decks/${deck.id}`} className={ui.backLink}>
+          Back to {deck.name}
         </Link>
-        <h1 className="text-2xl font-semibold">Study</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Studying {deck.name}</h1>
       </header>
       {cards.length === 0 ? (
-        <p className="text-zinc-500">This deck has no cards yet. Add some on the deck page first.</p>
+        <p className={ui.muted}>This deck has no cards yet. Add some on the deck page, then come back to study.</p>
       ) : (
         <StudySession deckId={deck.id} cards={cards} />
       )}

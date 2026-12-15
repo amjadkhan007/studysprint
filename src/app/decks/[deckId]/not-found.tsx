@@ -1,12 +1,15 @@
 import Link from "next/link";
+import { ui } from "../../ui";
 
 export default function DeckNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-10">
-      <h1 className="text-xl font-semibold">Deck not found</h1>
-      <p className="text-zinc-600">This deck doesn&apos;t exist. It may have been removed, or the link is wrong.</p>
-      <Link href="/" className="self-start text-zinc-900 underline">
-        Back to all decks
+    <main className={ui.page}>
+      <h1 className="text-3xl font-bold tracking-tight">Deck not found</h1>
+      <p className={`max-w-prose ${ui.muted}`}>
+        There&apos;s no deck at this address. The link may be wrong, or the deck may have been removed.
+      </p>
+      <Link href="/" className={`self-start ${ui.primaryButton}`}>
+        Go to your decks
       </Link>
     </main>
   );
