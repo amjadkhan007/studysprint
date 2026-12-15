@@ -14,17 +14,18 @@ export async function createDeckAction(
   _prev: CreateDeckState,
   formData: FormData,
 ): Promise<CreateDeckState> {
-  const raw = formData.get("name");
-  const typed = typeof raw === "string" ? raw : "";
+  const submittedName = formData.get("name");
+  // Echo back exactly what the user typed (untrimmed) so the form keeps it on error.
+  const nameAsTyped = typeof submittedName === "string" ? submittedName : "";
 
-  const result = validateDeckInput({ name: raw });
-  if (!result.ok) return { name: typed, error: result.errors.name };
+  const result = validateDeckInput({ name: submittedName });
+  if (!result.ok) return { name: nameAsTyped, error: result.errors.name };
 
   try {
     await createDeck(result.value.name);
   } catch (err) {
     console.error(err);
-    return { name: typed, error: "Could not save the deck. Please try again." };
+    return { name: nameAsTyped, error: "Could not save the deck. Please try again." };
   }
 
   revalidatePath("/");
