@@ -18,7 +18,7 @@ Spec: `.scratch/studysprint/spec.md` (Deployment)
 - [x] The Vercel deployment succeeds, and the live URL loads the home page.
 - [x] Creating a deck on the live site saves it, and it's still there after a page reload.
 - [x] Both environment variables are set in Vercel, and no `.env` file or key exists anywhere in the GitHub repo or its history.
-- [ ] Pushing a commit to `main` triggers a new deployment automatically.
+- [x] Pushing a commit to `main` triggers a new deployment automatically.
 - [x] The live URL is recorded in the repo (e.g. in the README) for submission.
 
 ## Comments
@@ -27,3 +27,4 @@ Spec: `.scratch/studysprint/spec.md` (Deployment)
 - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel environment variables. The live page reads existing decks, and a deck created on the live site ("Live test") was saved to Supabase and is still there after a reload.
 - No `.env` file is tracked. The repo history has no secret-like strings, and the served JS bundles have no `sb_secret_` or `SUPABASE_SECRET_KEY`.
 - Local build check is `npm run build:local` (Webpack), because this machine can't run Turbopack. Vercel runs `npm run build` (Turbopack) successfully.
+- Auto-deploy verified: pushing merge commit `4216ec7` to `main` triggered a Vercel deployment. GitHub commit status showed `Vercel=success` about 45s later.
