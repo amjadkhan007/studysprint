@@ -198,15 +198,16 @@ Each criterion can be checked by a test or by hand. Error messages must match ex
 
 ## Out of Scope
 
-- Login, accounts, per-user or per-browser data, and private decks.
-- Editing cards, renaming decks, and deleting decks.
-- Due-date or interval scheduling, a reset-progress button, review history, and statistics beyond the session summary.
+- Login, accounts, per-user or per-browser data, private decks, and sharing decks between users. (Everyone sees the same decks only because there are no users, not as a sharing feature.)
+- Editing cards, renaming decks, and deleting decks. (Deleting a deck is a stretch goal. Deleting a card stays in scope, and is the first thing to cut if time runs short.)
+- Due-date or interval scheduling, a reset-progress button, and review history.
+- Statistics pages, charts, streaks, and reminders. (The end-of-session "correct / wrong" summary is a message on the study page, not a statistics page.)
 - Typed answers or answer matching.
 - Search, tags, import/export, images or rich text on cards.
 - Dark mode and keyboard shortcuts. (A simple CSS flip to reveal the answer is in scope for the UI polish ticket. Anything fancier is not.)
 - Database integration tests, component tests, and E2E tests.
 - The Supabase CLI and migration tooling.
-- Any AI features or paid APIs.
+- AI features, and any paid service or API key other than Supabase.
 
 ## Further Notes
 
