@@ -1,5 +1,6 @@
 import "server-only";
 import { isUuid } from "./format";
+import { nextBox } from "./leitner";
 import { getSupabase } from "./supabase";
 import type { CardInput } from "./validation";
 
@@ -56,4 +57,29 @@ export async function createCard(deckId: string, card: CardInput): Promise<void>
 export async function deleteCard(deckId: string, cardId: string): Promise<void> {
   const { error } = await getSupabase().from("cards").delete().eq("id", cardId).eq("deck_id", deckId);
   if (error) throw new Error(`Could not delete card: ${error.message}`);
+}
+
+/**
+ * Applies one answer to a card: moves it with the Leitner rules and stamps
+ * last_reviewed_at. Returns the new box, or null if the card isn't in that deck.
+ */
+export async function recordAnswer(deckId: string, cardId: string, correct: boolean): Promise<number | null> {
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from("cards")
+    .select("box")
+    .eq("id", cardId)
+    .eq("deck_id", deckId)
+    .maybeSingle<{ box: number }>();
+  if (error) throw new Error(`Could not load card: ${error.message}`);
+  if (!data) return null;
+
+  const box = nextBox(data.box, correct);
+  const update = await supabase
+    .from("cards")
+    .update({ box, last_reviewed_at: new Date().toISOString() })
+    .eq("id", cardId)
+    .eq("deck_id", deckId);
+  if (update.error) throw new Error(`Could not save answer: ${update.error.message}`);
+  return box;
 }
