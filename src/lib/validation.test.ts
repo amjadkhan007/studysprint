@@ -63,7 +63,7 @@ describe("validateCardInput", () => {
   });
 
   // Required by the assignment brief.
-  it("rejects a card with a 201-character back", () => {
+  it("rejects a card with a 201-character back with 'Back must be 200 characters or less'", () => {
     expect(validateCardInput({ front: "hello", back: "b".repeat(201) })).toEqual({
       ok: false,
       errors: { back: "Back must be 200 characters or less" },
