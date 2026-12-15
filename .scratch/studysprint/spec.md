@@ -118,15 +118,16 @@ Each criterion can be checked by a test or by hand. Error messages must match ex
 |---|---|---|
 | `decks` | `id` | uuid, primary key, default `gen_random_uuid()` |
 | | `name` | text, not null, CHECK `char_length(name) between 1 and 100` |
-| | `created_at` | timestamptz, default `now()` |
+| | `created_at` | timestamptz, not null, default `now()` |
 | `cards` | `id` | uuid, primary key, default `gen_random_uuid()` |
 | | `deck_id` | uuid, not null, FK to `decks(id)` `on delete cascade` |
 | | `front` | text, not null, CHECK `char_length(front) between 1 and 200` |
 | | `back` | text, not null, CHECK `char_length(back) between 1 and 200` |
 | | `box` | int, not null, default 1, CHECK `box between 1 and 5` |
 | | `last_reviewed_at` | timestamptz, nullable (null means never studied) |
-| | `created_at` | timestamptz, default `now()` |
+| | `created_at` | timestamptz, not null, default `now()` |
 
+- An index on `cards(deck_id)` speeds up loading a deck's cards and the per-deck card counts.
 - No review-history table.
 - The database CHECKs repeat the server validation as a safety net. The app's validation module is still the source of the user-facing error messages.
 
