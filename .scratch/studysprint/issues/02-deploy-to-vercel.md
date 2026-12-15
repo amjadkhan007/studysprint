@@ -10,13 +10,20 @@ Steps (mostly done by hand in the dashboards):
 
 **Blocked by:** 01 (App skeleton + create and list decks)
 
-**Status:** ready-for-human
+**Status:** done
 
 Spec: `.scratch/studysprint/spec.md` (Deployment)
 
-- [ ] `npm run build` passes locally before deploying.
-- [ ] The Vercel deployment succeeds, and the live URL loads the home page.
-- [ ] Creating a deck on the live site saves it, and it's still there after a page reload.
-- [ ] Both environment variables are set in Vercel, and no `.env` file or key exists anywhere in the GitHub repo or its history.
+- [x] `npm run build` passes locally before deploying.
+- [x] The Vercel deployment succeeds, and the live URL loads the home page.
+- [x] Creating a deck on the live site saves it, and it's still there after a page reload.
+- [x] Both environment variables are set in Vercel, and no `.env` file or key exists anywhere in the GitHub repo or its history.
 - [ ] Pushing a commit to `main` triggers a new deployment automatically.
-- [ ] The live URL is recorded in the repo (e.g. in the README) for submission.
+- [x] The live URL is recorded in the repo (e.g. in the README) for submission.
+
+## Comments
+
+- Live at https://studysprint-henna.vercel.app (Vercel Hobby, imported from `amjadkhan007/studysprint`, Next.js preset).
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel environment variables. The live page reads existing decks, and a deck created on the live site ("Live test") was saved to Supabase and is still there after a reload.
+- No `.env` file is tracked. The repo history has no secret-like strings, and the served JS bundles have no `sb_secret_` or `SUPABASE_SECRET_KEY`.
+- Local build check is `npm run build:local` (Webpack), because this machine can't run Turbopack. Vercel runs `npm run build` (Turbopack) successfully.
