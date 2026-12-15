@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createDeckAction, type CreateDeckState } from "./actions";
-import { ui } from "./ui";
+import { ui } from "@/app/ui";
 
 const initialState: CreateDeckState = { name: "" };
 

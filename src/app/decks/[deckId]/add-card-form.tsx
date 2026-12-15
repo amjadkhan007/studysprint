@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { ui } from "../../ui";
+import { ui } from "@/app/ui";
 import { addCardAction, type AddCardState } from "./actions";
 
 const initialState: AddCardState = { front: "", back: "" };

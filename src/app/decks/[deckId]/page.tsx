@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeckWithCards, type Card } from "@/lib/cards";
 import { cardCountLabel } from "@/lib/format";
-import { BoxMeter } from "../../box-meter";
-import { ui } from "../../ui";
+import { BoxMeter } from "@/app/box-meter";
+import { ui } from "@/app/ui";
 import { deleteCardAction } from "./actions";
 import { AddCardForm } from "./add-card-form";
 
@@ -33,7 +33,7 @@ async function DeckContent({ deckId }: { deckId: string }) {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="break-words text-4xl font-bold tracking-tight">{deck.name}</h1>
+          <h1 className={ui.pageTitle}>{deck.name}</h1>
           <p className={`mt-1 ${ui.muted}`}>{cardCountLabel(count)}</p>
         </div>
         <StudyButton deckId={deck.id} hasCards={count > 0} />
@@ -46,7 +46,7 @@ async function DeckContent({ deckId }: { deckId: string }) {
         {count === 0 ? (
           <p className={ui.muted}>No cards yet. Add a question and its answer above.</p>
         ) : (
-          <ul className="flex flex-col border-t border-rule">
+          <ul className={ui.list}>
             {deck.cards.map((card) => (
               <CardItem key={card.id} deckId={deck.id} card={card} />
             ))}
@@ -77,17 +77,17 @@ function StudyButton({ deckId, hasCards }: { deckId: string; hasCards: boolean }
 
 function CardItem({ deckId, card }: { deckId: string; card: Card }) {
   return (
-    <li className="flex items-start justify-between gap-4 border-b border-rule py-4">
+    <li className={`${ui.listItem} flex items-start justify-between gap-4 py-4`}>
       <div className="min-w-0 flex-1">
-        <p className="break-words font-semibold">{card.front}</p>
-        <p className={`break-words ${ui.muted}`}>{card.back}</p>
+        <p className="wrap-anywhere font-semibold">{card.front}</p>
+        <p className={`wrap-anywhere ${ui.muted}`}>{card.back}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
         <BoxMeter box={card.box} />
         <form action={deleteCardAction.bind(null, deckId, card.id)}>
           <button
             type="submit"
-            className="text-sm text-pencil underline-offset-4 hover:text-margin hover:underline"
+            className={ui.deleteButton}
             aria-label={`Delete card: ${card.front}`}
           >
             Delete

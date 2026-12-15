@@ -10,7 +10,7 @@
   --color-accent: #2b44c9;
   --color-accent-strong: #2236a3;
   --color-rule: #d9dce8;
-  --color-margin: #b8322c;
+  --color-error: #b8322c;
 
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 }

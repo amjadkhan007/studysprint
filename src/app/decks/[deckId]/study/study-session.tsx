@@ -2,8 +2,8 @@
 
 import { startTransition, useState, useTransition } from "react";
 import Link from "next/link";
-import { BoxMeter } from "../../../box-meter";
-import { ui } from "../../../ui";
+import { BoxMeter } from "@/app/box-meter";
+import { ui } from "@/app/ui";
 import { recordAnswerAction } from "./actions";
 import { FlipCard } from "./flip-card";
 
@@ -43,7 +43,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   }
 
   return (
-    <section className="flex flex-col gap-5" aria-label="Study session">
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-5" aria-label="Study session">
       <div className="flex items-center justify-between">
         <span aria-live="polite" className="text-sm font-semibold text-pencil">
           {index + 1} / {session.length}
@@ -61,15 +61,15 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
 
       {revealed ? (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" disabled={saving} onClick={() => answer(false)} className={`${ui.secondaryButton} min-h-12`}>
+          <button type="button" disabled={saving} onClick={() => answer(false)} className={`${ui.secondaryButton} ${ui.bigButton}`}>
             Missed it
           </button>
-          <button type="button" disabled={saving} onClick={() => answer(true)} className={`${ui.primaryButton} min-h-12`}>
+          <button type="button" disabled={saving} onClick={() => answer(true)} autoFocus className={`${ui.primaryButton} ${ui.bigButton}`}>
             Got it
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setRevealed(true)} className={`${ui.primaryButton} min-h-12`}>
+        <button type="button" onClick={() => setRevealed(true)} className={`${ui.primaryButton} ${ui.bigButton}`}>
           Show answer
         </button>
       )}
@@ -79,13 +79,11 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
 
 function Summary({ deckId, correct, wrong }: { deckId: string; correct: number; wrong: number }) {
   return (
-    <section className="flex flex-col items-start gap-5" aria-live="polite">
-      <h2 className="text-3xl font-bold tracking-tight">Session done</h2>
+    <section className="mx-auto flex w-full max-w-xl flex-col items-start gap-5">
+      <h2 className={ui.title}>Session complete</h2>
       <p className="text-lg">
-        {correct} right, {wrong} missed.{" "}
-        <span className={ui.muted}>
-          {wrong > 0 ? "The ones you missed are back in box 1 and come first next time." : "Every card moved up a box."}
-        </span>
+        {correct} correct, {wrong} wrong.
+        {wrong > 0 && <span className={ui.muted}> Wrong cards are back in box 1 and come first next time.</span>}
       </p>
       <div className="flex flex-wrap gap-3">
         {/* A full reload builds a fresh session from the updated boxes. */}
