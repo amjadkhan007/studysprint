@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { listDecks } from "@/lib/decks";
 import { CreateDeckForm } from "./create-deck-form";
@@ -36,7 +37,9 @@ async function DeckList() {
     <ul className="flex flex-col divide-y divide-zinc-200 rounded border border-zinc-200">
       {decks.map((deck) => (
         <li key={deck.id} className="flex items-center justify-between gap-4 px-4 py-3">
-          <span className="break-words font-medium">{deck.name}</span>
+          <Link href={`/decks/${deck.id}`} className="break-words font-medium hover:underline">
+            {deck.name}
+          </Link>
           <span className="shrink-0 text-sm text-zinc-500">
             {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
           </span>
