@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeckWithCards } from "@/lib/cards";
 import { buildSession } from "@/lib/leitner";
-import { StudySession } from "./study-session";
+import { StudySession, type SessionCard } from "./study-session";
 
 export default function StudyPage({ params }: PageProps<"/decks/[deckId]/study">) {
   return (
@@ -23,7 +23,7 @@ async function Session({ deckId }: { deckId: string }) {
   if (!deck) notFound();
 
   // Only what the browser needs for this session.
-  const cards = buildSession(deck.cards).map(({ id, front, back, box }) => ({ id, front, back, box }));
+  const cards: SessionCard[] = buildSession(deck.cards).map(({ id, front, back, box }) => ({ id, front, back, box }));
 
   return (
     <>

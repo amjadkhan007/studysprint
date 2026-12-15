@@ -1,8 +1,8 @@
 // Leitner rules from the PRD (.scratch/studysprint/spec.md, "Leitner Rules").
 // Pure functions with no I/O: the only place these rules live.
 
-export const MIN_BOX = 1;
-export const MAX_BOX = 5;
+const MIN_BOX = 1;
+const MAX_BOX = 5;
 export const SESSION_SIZE = 10;
 
 /** Right answer: up one box, capped at 5. Wrong answer: back to box 1. */

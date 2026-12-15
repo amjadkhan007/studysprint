@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { startTransition, useState, useTransition } from "react";
 import Link from "next/link";
 import { recordAnswerAction } from "./actions";
 
@@ -32,9 +32,12 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
         setError(result.error);
         return;
       }
-      setScore((s) => (correct ? { ...s, correct: s.correct + 1 } : { ...s, wrong: s.wrong + 1 }));
-      setRevealed(false);
-      setIndex((i) => i + 1);
+      // Updates after an await need their own transition (React 19).
+      startTransition(() => {
+        setScore((s) => (correct ? { ...s, correct: s.correct + 1 } : { ...s, wrong: s.wrong + 1 }));
+        setRevealed(false);
+        setIndex((i) => i + 1);
+      });
     });
   }
 

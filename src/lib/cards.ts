@@ -61,7 +61,7 @@ export async function deleteCard(deckId: string, cardId: string): Promise<void> 
 
 /**
  * Applies one answer to a card: moves it with the Leitner rules and stamps
- * last_reviewed_at. Returns the new box, or null if the card isn't in that deck.
+ * last_reviewed_at. Returns the new box, or null if the card isn't in that deck (or changed meanwhile).
  */
 export async function recordAnswer(deckId: string, cardId: string, correct: boolean): Promise<number | null> {
   const supabase = getSupabase();
@@ -75,11 +75,17 @@ export async function recordAnswer(deckId: string, cardId: string, correct: bool
   if (!data) return null;
 
   const box = nextBox(data.box, correct);
+  // Only update if the box is still what we read, so two answers in flight at
+  // once can't both apply on top of the same starting box. 0 rows updated means
+  // the card changed or was deleted in between.
   const update = await supabase
     .from("cards")
     .update({ box, last_reviewed_at: new Date().toISOString() })
     .eq("id", cardId)
-    .eq("deck_id", deckId);
+    .eq("deck_id", deckId)
+    .eq("box", data.box)
+    .select("id");
   if (update.error) throw new Error(`Could not save answer: ${update.error.message}`);
+  if (update.data.length === 0) return null;
   return box;
 }

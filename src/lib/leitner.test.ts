@@ -17,6 +17,10 @@ describe("nextBox", () => {
     expect(nextBox(4, false)).toBe(1);
   });
 
+  it("moves a card in box 4 answered correctly to box 5", () => {
+    expect(nextBox(4, true)).toBe(5);
+  });
+
   it("moves a new card in box 1 answered correctly to box 2", () => {
     expect(nextBox(1, true)).toBe(2);
   });
@@ -56,13 +60,13 @@ describe("buildSession", () => {
     expect(ids(session)).toEqual(["oldest", "middle", "recent"]);
   });
 
-  it(`caps a session at ${SESSION_SIZE} cards, taken from the lowest boxes`, () => {
-    const highBox = Array.from({ length: 10 }, (_, i) => card(`box5-${i}`, 5));
-    const lowBox = Array.from({ length: 5 }, (_, i) => card(`box1-${i}`, 1));
-    const session = buildSession([...highBox, ...lowBox]);
+  it(`caps a 15-card deck at ${SESSION_SIZE} cards, taken from the lowest boxes`, () => {
+    const many = (box: number, n: number) => Array.from({ length: n }, (_, i) => card(`box${box}-${i}`, box));
+    // 4 in box 1, 4 in box 3, 7 in box 5 = 15 cards, given in a shuffled order.
+    const session = buildSession([...many(5, 7), ...many(1, 4), ...many(3, 4)]);
     expect(session).toHaveLength(10);
-    expect(session.slice(0, 5).every((c) => c.box === 1)).toBe(true);
-    expect(session.filter((c) => c.box === 5)).toHaveLength(5);
+    // All of box 1 and box 3 make the cut; only 2 of the 7 box-5 cards do.
+    expect(session.map((c) => c.box)).toEqual([1, 1, 1, 1, 3, 3, 3, 3, 5, 5]);
   });
 
   it("studies a small deck in full", () => {
