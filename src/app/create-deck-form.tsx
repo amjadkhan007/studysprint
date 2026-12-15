@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createDeckAction, type CreateDeckState } from "./actions";
+import { ui } from "@/app/ui";
 
 const initialState: CreateDeckState = { name: "" };
 
@@ -10,7 +11,7 @@ export function CreateDeckForm() {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-2">
-      <label htmlFor="deck-name" className="text-sm font-medium">
+      <label htmlFor="deck-name" className={ui.label}>
         New deck
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -21,18 +22,14 @@ export function CreateDeckForm() {
           defaultValue={state.name}
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "deck-name-error" : undefined}
-          className="flex-1 rounded border border-zinc-300 px-3 py-2"
+          className={`${ui.input} sm:flex-1`}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className={ui.primaryButton}>
           {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
       {state.error && (
-        <p id="deck-name-error" role="alert" className="text-sm text-red-700">
+        <p id="deck-name-error" role="alert" className={ui.error}>
           {state.error}
         </p>
       )}

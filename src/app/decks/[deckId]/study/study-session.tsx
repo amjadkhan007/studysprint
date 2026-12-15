@@ -2,11 +2,12 @@
 
 import { startTransition, useState, useTransition } from "react";
 import Link from "next/link";
+import { BoxMeter } from "@/app/box-meter";
+import { ui } from "@/app/ui";
 import { recordAnswerAction } from "./actions";
+import { FlipCard } from "./flip-card";
 
 export type SessionCard = { id: string; front: string; back: string; box: number };
-
-const button = "rounded px-4 py-3 font-medium disabled:opacity-50";
 
 export function StudySession({ deckId, cards }: { deckId: string; cards: SessionCard[] }) {
   // Freeze the session when it starts, so a re-render can't reorder it mid-way.
@@ -42,36 +43,33 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between text-sm text-zinc-500">
-        <span aria-live="polite">
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-5" aria-label="Study session">
+      <div className="flex items-center justify-between">
+        <span aria-live="polite" className="text-sm font-semibold text-pencil">
           {index + 1} / {session.length}
         </span>
-        <span>Box {card.box}</span>
+        <BoxMeter box={card.box} />
       </div>
 
-      <div className="flex min-h-48 flex-col justify-center gap-4 rounded border border-zinc-200 p-6 text-center">
-        <p className="break-words text-xl font-medium">{card.front}</p>
-        {revealed && <p className="break-words border-t border-zinc-200 pt-4 text-lg text-zinc-700">{card.back}</p>}
-      </div>
+      <FlipCard key={card.id} front={card.front} back={card.back} revealed={revealed} />
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className={ui.error}>
           {error}
         </p>
       )}
 
       {revealed ? (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" disabled={saving} onClick={() => answer(false)} className={`${button} border border-zinc-300`}>
+          <button type="button" disabled={saving} onClick={() => answer(false)} className={`${ui.secondaryButton} ${ui.bigButton}`}>
             Missed it
           </button>
-          <button type="button" disabled={saving} onClick={() => answer(true)} className={`${button} bg-zinc-900 text-white`}>
+          <button type="button" disabled={saving} onClick={() => answer(true)} autoFocus className={`${ui.primaryButton} ${ui.bigButton}`}>
             Got it
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setRevealed(true)} className={`${button} bg-zinc-900 text-white`}>
+        <button type="button" onClick={() => setRevealed(true)} className={`${ui.primaryButton} ${ui.bigButton}`}>
           Show answer
         </button>
       )}
@@ -81,17 +79,18 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
 
 function Summary({ deckId, correct, wrong }: { deckId: string; correct: number; wrong: number }) {
   return (
-    <section className="flex flex-col items-start gap-4">
-      <h2 className="text-xl font-semibold">Session complete</h2>
-      <p className="text-zinc-700">
-        {correct} correct, {wrong} wrong
+    <section className="mx-auto flex w-full max-w-xl flex-col items-start gap-5">
+      <h2 className={ui.title}>Session complete</h2>
+      <p className="text-lg">
+        {correct} correct, {wrong} wrong.
+        {wrong > 0 && <span className={ui.muted}> Wrong cards are back in box 1 and come first next time.</span>}
       </p>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {/* A full reload builds a fresh session from the updated boxes. */}
-        <button type="button" onClick={() => window.location.reload()} className={`${button} bg-zinc-900 text-white`}>
+        <button type="button" onClick={() => window.location.reload()} className={ui.primaryButton}>
           Study again
         </button>
-        <Link href={`/decks/${deckId}`} className={`${button} border border-zinc-300`}>
+        <Link href={`/decks/${deckId}`} className={ui.secondaryButton}>
           Back to deck
         </Link>
       </div>

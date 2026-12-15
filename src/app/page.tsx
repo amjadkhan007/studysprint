@@ -4,23 +4,24 @@ import { connection } from "next/server";
 import { listDecks } from "@/lib/decks";
 import { cardCountLabel } from "@/lib/format";
 import { CreateDeckForm } from "./create-deck-form";
+import { ui } from "@/app/ui";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-10">
-      <header>
-        <h1 className="text-3xl font-semibold">StudySprint</h1>
-        <p className="text-zinc-600">Flashcards with Leitner boxes.</p>
+    <main className={ui.page}>
+      <header className="flex flex-col gap-2">
+        <h1 className={ui.pageTitle}>Your decks</h1>
+        <p className={`max-w-prose ${ui.muted}`}>
+          Make a deck, add cards, then study. Cards you get right come back less often; cards you miss
+          come back first.
+        </p>
       </header>
 
       <CreateDeckForm />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Decks</h2>
-        <Suspense fallback={<p className="text-zinc-500">Loading decks…</p>}>
-          <DeckList />
-        </Suspense>
-      </section>
+      <Suspense fallback={<p className={ui.muted}>Loading decks…</p>}>
+        <DeckList />
+      </Suspense>
     </main>
   );
 }
@@ -31,17 +32,20 @@ async function DeckList() {
   const decks = await listDecks();
 
   if (decks.length === 0) {
-    return <p className="text-zinc-500">No decks yet. Create your first one above.</p>;
+    return <p className={ui.muted}>No decks yet. Name your first one above to get started.</p>;
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-zinc-200 rounded border border-zinc-200">
+    <ul className={ui.list}>
       {decks.map((deck) => (
-        <li key={deck.id} className="flex items-center justify-between gap-4 px-4 py-3">
-          <Link href={`/decks/${deck.id}`} className="break-words font-medium hover:underline">
-            {deck.name}
+        <li key={deck.id} className={ui.listItem}>
+          <Link
+            href={`/decks/${deck.id}`}
+            className="flex items-baseline justify-between gap-4 py-4 hover:text-accent"
+          >
+            <span className="min-w-0 wrap-anywhere text-lg font-semibold">{deck.name}</span>
+            <span className={`shrink-0 text-sm ${ui.muted}`}>{cardCountLabel(deck.cardCount)}</span>
           </Link>
-          <span className="shrink-0 text-sm text-zinc-500">{cardCountLabel(deck.cardCount)}</span>
         </li>
       ))}
     </ul>
