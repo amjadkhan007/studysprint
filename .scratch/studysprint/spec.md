@@ -2,11 +2,9 @@
 
 Status: ready-for-agent
 
-## Problem Statement
+## Problem and Users
 
-I want to memorise question/answer pairs, but going through every card every time wastes effort on cards I already know. I need a tiny flashcard app where I can group cards into decks and study them so the cards I keep getting wrong come up first and most often, without signing up for anything.
-
-**Users:** students and self-learners revising for exams or memorising facts (vocabulary, definitions, formulas), mostly on a laptop or phone, in short study bursts.
+StudySprint is for students and self-learners who are revising for exams or memorising facts (vocabulary, definitions, formulas), usually in short bursts on a laptop or phone. They need to memorise question/answer pairs, but going through every card every time wastes effort on cards they already know, and most flashcard tools make them sign up first. They need a tiny, no-login app where they can group cards into decks and study them so that the cards they keep getting wrong come up first and most often.
 
 ## Solution
 
@@ -17,43 +15,64 @@ StudySprint is a no-login web app. Anyone opening it sees a shared list of **dec
 - "Missed it" sends it back to box 1
 - a session takes the cards in the lowest boxes first
 
-Cards in high boxes therefore come up less often. Progress is saved after every answer.
+Cards in high boxes therefore come up less often. Progress is saved after every answer. The exact rules are in the Leitner Rules section below.
+
+## Leitner Rules
+
+These rules are the source of truth for the study module and its tests.
+
+1. **Boxes:** every card is in exactly one box, numbered 1 to 5. Box 1 means "least known" and box 5 means "best known".
+2. **New cards** start in box 1 and are marked as never studied.
+3. **Right answer ("Got it"):** the card moves up one box, so the new box is `min(box + 1, 5)`. A card in box 5 stays in box 5.
+4. **Wrong answer ("Missed it"):** the card goes back to box 1, whatever box it was in.
+5. **After every answer,** the new box and the time of the answer (`last_reviewed_at`) are saved straight away.
+6. **Session order:** the deck's cards are sorted by:
+   1. box, lowest first
+   2. within the same box, never-studied cards first
+   3. then studied cards, the one studied longest ago (oldest `last_reviewed_at`) first
+7. **Session size:** a session is the first 10 cards in that order. A deck with 10 or fewer cards is studied in full, and an empty deck cannot be studied.
+8. **No time-based scheduling:** there are no due dates. A card's box only decides whether it is picked and in what order.
+9. **Worked examples:**
+   - A card in box 2 answered right moves to box 3.
+   - A card in box 5 answered right stays in box 5.
+   - A card in box 4 answered wrong moves to box 1.
+   - Given cards in boxes 3, 1 and 2, the session order is box 1, then box 2, then box 3.
 
 ## User Stories
 
-1. As a learner, I want to see a list of all decks on the home page, so that I can pick what to study.
-2. As a learner, I want to see how many cards each deck has, so that I know how big it is before opening it.
-3. As a learner, I want to create a deck by typing a name, so that I can group related cards.
-4. As a learner, I want an error if I submit an empty or whitespace-only deck name, so that I don't create unnamed decks.
-5. As a learner, I want an error if a deck name is longer than 100 characters, so that names stay readable.
-6. As a learner, I want my new deck to appear in the list immediately, so that I know it was created.
-7. As a learner, I want to open a deck and see all its cards, so that I can review what's in it.
-8. As a learner, I want each card in the list to show its front, back, and current box, so that I can see my progress per card.
-9. As a learner, I want to add a card with a front and a back, so that I can build up the deck.
-10. As a learner, I want an error if the front or back is empty or whitespace-only, so that every card has a question and an answer.
-11. As a learner, I want an error if the front or back is longer than 200 characters, so that cards stay short enough to study.
-12. As a learner, I want my form input kept when validation fails, so that I don't have to retype it.
-13. As a learner, I want new cards to start in box 1, so that they are studied soon.
-14. As a learner, I want to delete a card, so that I can remove mistakes or cards I no longer need.
-15. As a learner, I want the Study button disabled on an empty deck, so that I can't start a session with nothing in it.
-16. As a learner, I want to start a study session from a deck page, so that I can practise that deck.
-17. As a learner, I want a session to contain at most 10 cards, so that sessions are short and focused.
-18. As a learner, I want a deck with fewer than 10 cards to be studied in full, so that small decks still work.
-19. As a learner, I want cards in lower boxes to be chosen first, so that I practise what I know least.
-20. As a learner, I want never-studied cards to come before already-studied cards in the same box, so that new cards get seen.
-21. As a learner, I want the card I studied longest ago to come first within a box, so that cards rotate fairly.
-22. As a learner, I want to see only the front of a card first, so that I can try to recall the answer.
-23. As a learner, I want to click "Show answer" to see the back, so that I can check myself.
-24. As a learner, I want to mark "Got it" or "Missed it" after seeing the answer, so that I grade myself honestly.
-25. As a learner, I want "Got it" to move the card up one box, so that known cards come up less often.
-26. As a learner, I want a card already in box 5 to stay in box 5 on "Got it", so that boxes have a clear maximum.
-27. As a learner, I want "Missed it" to send the card back to box 1, so that forgotten cards come back quickly.
-28. As a learner, I want each answer saved right away, so that closing the tab mid-session doesn't lose progress.
-29. As a learner, I want to see progress such as "3 / 10" during a session, so that I know how far along I am.
-30. As a learner, I want a summary of correct and wrong answers at the end of a session, so that I know how I did.
-31. As a learner, I want a "Study again" button on the summary, so that I can start a new session using my updated boxes.
-32. As a learner, I want to get back to the deck page from a session, so that I can add or fix cards.
-33. As a learner on a phone, I want the pages to be usable on a small screen, so that I can study anywhere.
+1. As a student, I want to see a list of all decks on the home page, so that I can pick what to study.
+2. As a student, I want to see how many cards each deck has, so that I know how big it is before opening it.
+3. As a student, I want to create a deck by typing a name, so that I can group related cards.
+4. As a student, I want an error if I submit an empty or whitespace-only deck name, so that I don't create unnamed decks.
+5. As a student, I want an error if a deck name is longer than 100 characters, so that names stay readable.
+6. As a student, I want my new deck to appear in the list immediately, so that I know it was created.
+7. As a student, I want to open a deck and see all its cards, so that I can review what's in it.
+8. As a student, I want each card in the list to show its front, back, and current box, so that I can see my progress per card.
+9. As a student, I want to add a card with a front and a back, so that I can build up the deck.
+10. As a student, I want an error if the front or back is empty or whitespace-only, so that every card has a question and an answer.
+11. As a student, I want an error if the front or back is longer than 200 characters, so that cards stay short enough to study.
+12. As a student, I want my form input kept when validation fails, so that I don't have to retype it.
+13. As a student, I want new cards to start in box 1, so that they are studied soon.
+14. As a student, I want to delete a card, so that I can remove mistakes or cards I no longer need.
+15. As a student, I want the Study button disabled on an empty deck, so that I can't start a session with nothing in it.
+16. As a student, I want to start a study session from a deck page, so that I can practise that deck.
+17. As a student, I want a session to contain at most 10 cards, so that sessions are short and focused.
+18. As a student, I want a deck with fewer than 10 cards to be studied in full, so that small decks still work.
+19. As a student, I want cards in lower boxes to be chosen first, so that I practise what I know least.
+20. As a student, I want never-studied cards to come before already-studied cards in the same box, so that new cards get seen.
+21. As a student, I want the card I studied longest ago to come first within a box, so that cards rotate fairly.
+22. As a student, I want to see only the front of a card first, so that I can try to recall the answer.
+23. As a student, I want to click "Show answer" to see the back, so that I can check myself.
+24. As a student, I want to mark "Got it" or "Missed it" after seeing the answer, so that I grade myself honestly.
+25. As a student, I want "Got it" to move the card up one box, so that known cards come up less often.
+26. As a student, I want a card already in box 5 to stay in box 5 on "Got it", so that boxes have a clear maximum.
+27. As a student, I want "Missed it" to send the card back to box 1, so that forgotten cards come back quickly.
+28. As a student, I want each answer saved right away, so that closing the tab mid-session doesn't lose progress.
+29. As a student, I want to see progress such as "3 / 10" during a session, so that I know how far along I am.
+30. As a student, I want a summary of correct and wrong answers at the end of a session, so that I know how I did.
+31. As a student, I want a "Study again" button on the summary, so that I can start a new session using my updated boxes.
+32. As a student, I want to get back to the deck page from a session, so that I can add or fix cards.
+33. As a student on a phone, I want the pages to be usable on a small screen, so that I can study anywhere.
 
 ## Acceptance Criteria
 
