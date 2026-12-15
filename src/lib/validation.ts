@@ -1,6 +1,7 @@
-export type ValidationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; errors: Partial<Record<keyof T, string>> };
+/** One error message per invalid field. */
+export type FieldErrors<T> = Partial<Record<keyof T, string>>;
+
+export type ValidationResult<T> = { ok: true; value: T } | { ok: false; errors: FieldErrors<T> };
 
 export const DECK_NAME_MAX = 100;
 export const CARD_SIDE_MAX = 200;
@@ -27,7 +28,7 @@ export function validateCardInput(raw: { front?: unknown; back?: unknown }): Val
   const back = checkText(raw.back, "Back", CARD_SIDE_MAX);
 
   if (front.error || back.error) {
-    const errors: Partial<Record<keyof CardInput, string>> = {};
+    const errors: FieldErrors<CardInput> = {};
     if (front.error) errors.front = front.error;
     if (back.error) errors.back = back.error;
     return { ok: false, errors };

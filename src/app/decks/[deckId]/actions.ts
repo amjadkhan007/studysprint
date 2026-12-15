@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { createCard, deleteCard } from "@/lib/cards";
-import { validateCardInput, type CardInput } from "@/lib/validation";
+import { isUuid } from "@/lib/format";
+import { validateCardInput, type CardInput, type FieldErrors } from "@/lib/validation";
 
 export type AddCardState = {
   /** What to show in the inputs after the action: what was typed on error, empty on success. */
   front: string;
   back: string;
-  errors?: Partial<Record<keyof CardInput, string>>;
+  errors?: FieldErrors<CardInput>;
   formError?: string;
 };
 
@@ -31,9 +32,10 @@ export async function addCardAction(
 
   const result = validateCardInput({ front: submittedFront, back: submittedBack });
   if (!result.ok) return { ...asTyped, errors: result.errors };
+  if (!isUuid(deckId)) return { ...asTyped, formError: "This deck doesn't exist." };
 
   try {
-    await createCard(deckId, result.value.front, result.value.back);
+    await createCard(deckId, result.value);
   } catch (err) {
     console.error(err);
     return { ...asTyped, formError: "Could not save the card. Please try again." };
@@ -44,6 +46,8 @@ export async function addCardAction(
 }
 
 export async function deleteCardAction(deckId: string, cardId: string): Promise<void> {
+  // Server actions are public endpoints: ignore malformed ids rather than erroring.
+  if (!isUuid(deckId) || !isUuid(cardId)) return;
   await deleteCard(deckId, cardId);
   refreshDeck(deckId);
 }

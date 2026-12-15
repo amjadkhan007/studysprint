@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeckWithCards, type Card } from "@/lib/cards";
+import { cardCountLabel } from "@/lib/format";
 import { deleteCardAction } from "./actions";
 import { AddCardForm } from "./add-card-form";
 
@@ -31,9 +32,7 @@ async function DeckContent({ deckId }: { deckId: string }) {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="break-words text-2xl font-semibold">{deck.name}</h1>
-          <p className="text-sm text-zinc-500">
-            {count} {count === 1 ? "card" : "cards"}
-          </p>
+          <p className="text-sm text-zinc-500">{cardCountLabel(count)}</p>
         </div>
         <StudyButton deckId={deck.id} hasCards={count > 0} />
       </header>
@@ -47,7 +46,7 @@ async function DeckContent({ deckId }: { deckId: string }) {
         ) : (
           <ul className="flex flex-col divide-y divide-zinc-200 rounded border border-zinc-200">
             {deck.cards.map((card) => (
-              <CardRow key={card.id} deckId={deck.id} card={card} />
+              <CardItem key={card.id} deckId={deck.id} card={card} />
             ))}
           </ul>
         )}
@@ -72,7 +71,7 @@ function StudyButton({ deckId, hasCards }: { deckId: string; hasCards: boolean }
   );
 }
 
-function CardRow({ deckId, card }: { deckId: string; card: Card }) {
+function CardItem({ deckId, card }: { deckId: string; card: Card }) {
   return (
     <li className="flex items-start justify-between gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">

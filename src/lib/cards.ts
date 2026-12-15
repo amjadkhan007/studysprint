@@ -1,5 +1,7 @@
 import "server-only";
+import { isUuid } from "./format";
 import { getSupabase } from "./supabase";
+import type { CardInput } from "./validation";
 
 export type Card = {
   id: string;
@@ -15,13 +17,9 @@ export type DeckWithCards = { id: string; name: string; cards: Card[] };
 type CardRow = { id: string; front: string; back: string; box: number; last_reviewed_at: string | null };
 type DeckRow = { id: string; name: string; cards: CardRow[] };
 
-// Deck ids are uuids. Checking the shape first turns a malformed URL into
-// "not found" instead of a Postgres "invalid input syntax for type uuid" error.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** A deck and its cards (newest first), or null if no such deck exists. */
 export async function getDeckWithCards(deckId: string): Promise<DeckWithCards | null> {
-  if (!UUID.test(deckId)) return null;
+  if (!isUuid(deckId)) return null;
 
   const { data, error } = await getSupabase()
     .from("decks")
@@ -46,9 +44,11 @@ export async function getDeckWithCards(deckId: string): Promise<DeckWithCards | 
   };
 }
 
-/** Inserts a card in box 1. `front` and `back` must already be validated. */
-export async function createCard(deckId: string, front: string, back: string): Promise<void> {
-  const { error } = await getSupabase().from("cards").insert({ deck_id: deckId, front, back });
+/** Inserts a validated card. The database default puts it in box 1. */
+export async function createCard(deckId: string, card: CardInput): Promise<void> {
+  const { error } = await getSupabase()
+    .from("cards")
+    .insert({ deck_id: deckId, front: card.front, back: card.back });
   if (error) throw new Error(`Could not create card: ${error.message}`);
 }
 

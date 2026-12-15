@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { listDecks } from "@/lib/decks";
+import { cardCountLabel } from "@/lib/format";
 import { CreateDeckForm } from "./create-deck-form";
 
 export default function Home() {
@@ -40,9 +41,7 @@ async function DeckList() {
           <Link href={`/decks/${deck.id}`} className="break-words font-medium hover:underline">
             {deck.name}
           </Link>
-          <span className="shrink-0 text-sm text-zinc-500">
-            {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
-          </span>
+          <span className="shrink-0 text-sm text-zinc-500">{cardCountLabel(deck.cardCount)}</span>
         </li>
       ))}
     </ul>
